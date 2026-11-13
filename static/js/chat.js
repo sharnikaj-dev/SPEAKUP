@@ -202,6 +202,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 setLoading(false);
                 chatInput.value = lastFailedMessage;
                 charCount.textContent = `${lastFailedMessage.length}/500`;
+                chatInput.style.height = 'auto';
+                chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
                 return;
             }
 
@@ -214,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Reset input and state
             chatInput.value = '';
+            chatInput.style.height = 'auto';
             charCount.textContent = '0/500';
             lastFailedMessage = '';
             chatError.style.display = 'none';
@@ -227,6 +230,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setLoading(false);
             chatInput.value = lastFailedMessage;
             charCount.textContent = `${lastFailedMessage.length}/500`;
+            chatInput.style.height = 'auto';
+            chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
         }
     }
 
@@ -240,6 +245,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. Event Listeners
     // -------------------------------------------------------------------------
 
+    // Auto-grow textarea
+    chatInput.addEventListener('input', () => {
+        charCount.textContent = `${chatInput.value.length}/500`;
+        chatInput.style.height = 'auto';
+        chatInput.style.height = `${Math.min(chatInput.scrollHeight, 140)}px`;
+    });
+
     // Send on Enter (Shift+Enter for newline)
     chatInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -252,11 +264,6 @@ document.addEventListener('DOMContentLoaded', () => {
     chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
         sendMessage(chatInput.value);
-    });
-
-    // Character counter
-    chatInput.addEventListener('input', () => {
-        charCount.textContent = `${chatInput.value.length}/500`;
     });
 
     // Retry button on error banner

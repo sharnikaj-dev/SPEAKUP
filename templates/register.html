@@ -3,71 +3,112 @@
 {% block title %}Create Account - SPEAKUP{% endblock %}
 
 {% block content %}
-<div class="auth-wrapper">
-    <div class="auth-card">
-        <div class="auth-header">
-            <span class="auth-icon">🚀</span>
-            <h2 class="auth-title">Join SPEAKUP</h2>
-            <p class="auth-subtitle">Create an account to start practicing English conversations</p>
+<div class="auth-container-overhaul">
+    <div class="auth-glass-box glass-card">
+        <div class="auth-header-overhaul">
+            <div class="auth-badge-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+            </div>
+            <h1 class="auth-title-overhaul">Join SPEAKUP</h1>
+            <p class="auth-subtitle-overhaul">Start your interactive journey to fluent English conversation</p>
         </div>
 
-        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form" novalidate>
-            <div class="form-group">
-                <label for="name" class="form-label">Full Name</label>
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form-overhaul" novalidate>
+            <!-- Full Name with Floating Label -->
+            <div class="floating-group">
                 <input 
                     type="text" 
                     id="name" 
                     name="name" 
-                    class="form-control" 
-                    placeholder="e.g. John Doe"
+                    class="floating-input" 
+                    placeholder=" "
                     value="{{ name|default('') }}" 
                     required 
                     autofocus
+                    autocomplete="name"
                 >
+                <label for="name" class="floating-label">Full Name</label>
             </div>
 
-            <div class="form-group">
-                <label for="email" class="form-label">Email Address</label>
+            <!-- Email Address with Floating Label -->
+            <div class="floating-group">
                 <input 
                     type="email" 
                     id="email" 
                     name="email" 
-                    class="form-control" 
-                    placeholder="name@example.com"
+                    class="floating-input" 
+                    placeholder=" "
                     value="{{ email|default('') }}" 
                     required
+                    autocomplete="email"
                 >
+                <label for="email" class="floating-label">Email Address</label>
             </div>
 
-            <div class="form-group">
-                <label for="password" class="form-label">Password</label>
+            <!-- Password with Floating Label & Eye Toggle -->
+            <div class="floating-group input-with-icon">
                 <input 
                     type="password" 
                     id="password" 
                     name="password" 
-                    class="form-control" 
-                    placeholder="At least 6 characters"
+                    class="floating-input" 
+                    placeholder=" "
                     required
+                    autocomplete="new-password"
                 >
+                <label for="password" class="floating-label">Password (Min 6 characters)</label>
+                <button type="button" class="password-toggle-btn" aria-label="Show password">
+                    <svg class="eye-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
             </div>
 
-            <div class="form-group">
-                <label for="confirm_password" class="form-label">Confirm Password</label>
+            <!-- Password Strength Bar Indicator -->
+            <div class="password-strength-wrap">
+                <div class="strength-bar-track">
+                    <div id="strengthBarFill" class="strength-bar-fill"></div>
+                </div>
+                <div class="strength-text">
+                    <span>Password Security:</span>
+                    <span id="strengthTextValue">Too short</span>
+                </div>
+            </div>
+
+            <!-- Confirm Password with Floating Label & Eye Toggle -->
+            <div class="floating-group input-with-icon">
                 <input 
                     type="password" 
                     id="confirm_password" 
                     name="confirm_password" 
-                    class="form-control" 
-                    placeholder="Repeat your password"
+                    class="floating-input" 
+                    placeholder=" "
                     required
+                    autocomplete="new-password"
                 >
+                <label for="confirm_password" class="floating-label">Confirm Password</label>
+                <button type="button" class="password-toggle-btn" aria-label="Show password">
+                    <svg class="eye-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="registerSubmitBtn">
+                <span>Create Free Account</span>
+                <span class="btn-arrow">&rarr;</span>
+            </button>
         </form>
 
-        <div class="auth-footer">
-            <p>Already have an account? <a href="{{ url_for('auth.login') }}" class="link-teal">Log in here</a></p>
+        <div class="auth-footer-overhaul">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}" class="auth-link">Sign in here</a></p>
         </div>
     </div>
 </div>

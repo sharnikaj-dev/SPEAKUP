@@ -1,58 +1,168 @@
 {% extends 'base.html' %}
 
-{% block title %}SPEAKUP - Practice English Conversation with Confidence{% endblock %}
+{% block title %}SPEAKUP - Master English Conversation with Adaptive AI{% endblock %}
 
 {% block content %}
-<section class="hero-section">
-    <div class="hero-badge">🎓 AI-Powered Conversational English Learning</div>
-    <h1 class="hero-title">Practice Real English.<br><span class="text-teal">Speak with Confidence.</span></h1>
-    <p class="hero-subtitle">
-        SPEAKUP is an interactive practice platform that pairs you with an adaptive AI conversation partner.
-        Converse through realistic scenarios, receive instant grammar corrections with explanations in your native language,
-        and level up your fluency step-by-step.
-    </p>
+<!-- Hero Section -->
+<section class="hero-wrapper">
+    <div class="hero-content">
+        <div class="hero-pill-tag">
+            <span class="status-pulse-dot"></span> Next-Gen Conversational English Tutor
+        </div>
+        <h1 class="hero-title">
+            Practice Real English.<br>
+            <span class="gradient-text">Speak with Confidence.</span>
+        </h1>
+        <p class="hero-subtitle">
+            An adaptive AI roleplay partner that helps you master conversational fluency through real-world scenarios, sentence-level grammar feedback, and native language explanations.
+        </p>
+        <div class="hero-cta-group">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg">
+                    <span>Go to My Dashboard</span>
+                    <span class="btn-arrow">&rarr;</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                    <span>Start Practicing Free</span>
+                    <span class="btn-arrow">&rarr;</span>
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">
+                    <span>Log In</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
 
-    <div class="hero-actions">
-        {% if session.get('user_id') %}
-            <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg">Go to My Dashboard &rarr;</a>
-        {% else %}
-            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-lg">Log In</a>
-        {% endif %}
+    <!-- Animated Live Mock Chat Preview Card -->
+    <div class="mock-chat-preview glass-card">
+        <div class="mock-chat-header">
+            <div class="mock-partner-info">
+                <div class="mock-avatar">🤖</div>
+                <div>
+                    <div class="mock-name">AI Partner (Rahul)</div>
+                    <div class="mock-status">Active Scenario: Campus Meetup</div>
+                </div>
+            </div>
+            <span class="user-status-dot"></span>
+        </div>
+        <!-- Stream populated by main.js loop -->
+        <div id="mockChatStream" class="mock-messages-stream" aria-live="off">
+            <div class="mock-bubble mock-bubble-ai">
+                Hi! Welcome to our English speaking practice club. What is your name?
+            </div>
+            <div class="mock-bubble mock-bubble-user">
+                Hello! My name is Maya. I wants to speak fluent English.
+            </div>
+            <div class="mock-feedback-box">
+                <strong>⚠️ Language Feedback:</strong>
+                <span>Corrected: &ldquo;I want to speak fluent English.&rdquo; (Use base form with &quot;I&quot;)</span>
+            </div>
+            <div class="mock-bubble mock-bubble-ai">
+                Nice to meet you, Maya! What do you enjoy doing in your free time?
+            </div>
+        </div>
     </div>
 </section>
 
-<section class="features-grid">
-    <div class="feature-card">
-        <div class="feature-icon">🎯</div>
-        <h3 class="feature-heading">Personalized Learning</h3>
-        <p class="feature-desc">
-            Set your native language, current background, and speaking goals. Experience practice tailored directly to your needs.
-        </p>
+<!-- 4 Core Feature Cards -->
+<section class="features-section">
+    <div class="section-title-wrap">
+        <span class="section-eyebrow">Key Capabilities</span>
+        <h2 class="section-heading">Designed for Rapid Conversational Growth</h2>
     </div>
 
-    <div class="feature-card">
-        <div class="feature-icon">🎭</div>
-        <h3 class="feature-heading">Scenario-Based Practice</h3>
-        <p class="feature-desc">
-            Practice ordering at a cafe, job interviews, meeting new colleagues, and daily interactions at your assigned level.
-        </p>
+    <div class="features-grid-overhaul">
+        <!-- Feature 1 -->
+        <div class="feature-card-overhaul glass-card">
+            <div class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </div>
+            <h3 class="feature-title">Practice by Scenario</h3>
+            <p class="feature-description">
+                Engage in realistic dialogues from casual campus introductions and cafe orders to workplace standups and job interviews.
+            </p>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-card-overhaul glass-card">
+            <div class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 14 14"></polyline>
+                </svg>
+            </div>
+            <h3 class="feature-title">Instant Smart Feedback</h3>
+            <p class="feature-description">
+                Receive sentence-by-sentence error detection. If you make a mistake, see the exact correction and clear grammatical explanation immediately.
+            </p>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-card-overhaul glass-card">
+            <div class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+            </div>
+            <h3 class="feature-title">Your Language Support</h3>
+            <p class="feature-description">
+                Never struggle to understand an English rule. Corrections are supplemented with explanations written in your native language and script.
+            </p>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-card-overhaul glass-card">
+            <div class="feature-icon-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+            </div>
+            <h3 class="feature-title">Track Your Progress</h3>
+            <p class="feature-description">
+                Level-based progression unlocks harder challenges as you practice. Review past mistakes, track milestones, and conquer speaking anxiety.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- "How It Works" 4-Step Animated Timeline -->
+<section class="how-it-works-section">
+    <div class="section-title-wrap">
+        <span class="section-eyebrow">Simple Journey</span>
+        <h2 class="section-heading">How SPEAKUP Works</h2>
     </div>
 
-    <div class="feature-card">
-        <div class="feature-icon">💡</div>
-        <h3 class="feature-heading">Instant Smart Feedback</h3>
-        <p class="feature-desc">
-            Get sentence-by-sentence corrections, simple explanations, and native-language hints for every error you make.
-        </p>
-    </div>
+    <div class="steps-timeline">
+        <div class="step-card">
+            <div class="step-number-circle">1</div>
+            <h3 class="step-card-title">Set Your Profile</h3>
+            <p class="step-card-desc">Choose your native tongue, background, and English goals to personalize practice.</p>
+        </div>
 
-    <div class="feature-card">
-        <div class="feature-icon">📈</div>
-        <h3 class="feature-heading">Progress & Mistake Tracking</h3>
-        <p class="feature-desc">
-            All mistakes and milestones are tracked. Review past grammar slips, retry scenarios, and unlock the next difficulty tier.
-        </p>
+        <div class="step-card">
+            <div class="step-number-circle">2</div>
+            <h3 class="step-card-title">Pick a Scenario</h3>
+            <p class="step-card-desc">Choose from diverse situations suited to your unlocked difficulty level.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number-circle">3</div>
+            <h3 class="step-card-title">Chat with AI</h3>
+            <p class="step-card-desc">Have a natural back-and-forth dialogue with an adaptive, encouraging partner.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number-circle">4</div>
+            <h3 class="step-card-title">Learn & Level Up</h3>
+            <p class="step-card-desc">Get instant corrections in English and your native script, unlock higher tiers.</p>
+        </div>
     </div>
 </section>
 {% endblock %}

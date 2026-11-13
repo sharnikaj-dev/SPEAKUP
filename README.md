@@ -37,14 +37,16 @@ speakup/
 │   └── chat.py                # Scenario chat & message exchange blueprint (/chat)
 ├── templates/
 │   ├── base.html              # Base layout with navbar, alerts, footer
-│   ├── index.html             # Public landing page
-│   ├── register.html          # User registration page
-│   ├── login.html             # User login page
-│   ├── profile_setup.html     # Learner profile onboarding
+│   ├── index.html             # Public landing page with live mock chat
+│   ├── register.html          # User registration page with strength meter
+│   ├── login.html             # User login page with floating labels
+│   ├── profile_setup.html     # Learner profile onboarding wizard
 │   ├── profile_edit.html      # Learner profile settings
-│   ├── dashboard.html         # Curriculum dashboard with 5 levels
+│   ├── dashboard.html         # Curriculum journey roadmap & progress ring
 │   ├── level.html             # Level scenarios and AI partner previews
-│   └── chat.html              # Interactive real-time scenario chat interface
+│   ├── chat.html              # Interactive real-time scenario chat interface
+│   ├── 404.html               # Custom 404 error page
+│   └── 500.html               # Custom 500 error page
 ├── static/
 │   ├── css/
 │   │   └── style.css          # Responsive calm teal/blue design system

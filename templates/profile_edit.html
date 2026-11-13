@@ -3,59 +3,124 @@
 {% block title %}Edit Profile - SPEAKUP{% endblock %}
 
 {% block content %}
-<div class="auth-wrapper">
-    <div class="auth-card profile-card">
-        <div class="auth-header">
-            <span class="auth-icon">✏️</span>
-            <h2 class="auth-title">Edit Your Profile</h2>
-            <p class="auth-subtitle">Update your learning preferences below.</p>
+<div class="wizard-container">
+    <div class="wizard-card glass-card">
+        <div class="auth-header-overhaul" style="text-align: left; margin-bottom: 1.75rem;">
+            <div class="auth-badge-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="brand-svg-icon">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+            </div>
+            <h1 class="auth-title-overhaul">Edit Learner Profile</h1>
+            <p class="auth-subtitle-overhaul">Update your language background and learning preferences</p>
         </div>
 
-        <form method="POST" action="{{ url_for('profile.edit') }}" class="auth-form" novalidate>
-            <!-- Native Language Dropdown -->
-            <div class="form-group">
-                <label for="native_language" class="form-label">Native Language</label>
-                <select id="native_language" name="native_language" class="form-control" required>
+        <form method="POST" action="{{ url_for('profile.edit') }}" class="auth-form-overhaul" novalidate>
+            <!-- Native Language Section -->
+            <div style="margin-bottom: 2rem;">
+                <label class="form-label" style="font-weight: 700; margin-bottom: 0.75rem; display: block;">Native Language</label>
+                <div class="option-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
                     {% for lang in languages %}
-                        <option value="{{ lang }}" {% if profile.native_language == lang %}selected{% endif %}>{{ lang }}</option>
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="native_language" 
+                                value="{{ lang }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if profile.native_language == lang %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon" style="font-size: 1.25rem;">
+                                    {% if lang == 'Tamil' %}தமிழ்
+                                    {% elif lang == 'Hindi' %}हिंदी
+                                    {% elif lang == 'Telugu' %}తెలుగు
+                                    {% elif lang == 'Malayalam' %}മലയാളം
+                                    {% elif lang == 'Kannada' %}ಕನ್ನಡ
+                                    {% else %}🌐{% endif %}
+                                </span>
+                                <span class="option-name" style="font-size: 0.88rem;">{{ lang }}</span>
+                            </div>
+                        </label>
                     {% endfor %}
-                </select>
-                <span class="form-hint">Used for language-specific explanations.</span>
+                </div>
             </div>
 
-            <!-- Background Dropdown -->
-            <div class="form-group">
-                <label for="background" class="form-label">Background</label>
-                <select id="background" name="background" class="form-control" required>
+            <!-- Background Section -->
+            <div style="margin-bottom: 2rem;">
+                <label class="form-label" style="font-weight: 700; margin-bottom: 0.75rem; display: block;">Background</label>
+                <div class="option-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
                     {% for bg in backgrounds %}
-                        <option value="{{ bg }}" {% if profile.background == bg %}selected{% endif %}>{{ bg }}</option>
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="background" 
+                                value="{{ bg }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if profile.background == bg %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon" style="font-size: 1.25rem;">
+                                    {% if 'School' in bg %}🎒
+                                    {% elif 'College' in bg %}🎓
+                                    {% elif 'Job' in bg %}💼
+                                    {% else %}🏢{% endif %}
+                                </span>
+                                <span class="option-name" style="font-size: 0.88rem;">{{ bg }}</span>
+                            </div>
+                        </label>
                     {% endfor %}
-                </select>
+                </div>
             </div>
 
-            <!-- Goal Dropdown -->
-            <div class="form-group">
-                <label for="goal" class="form-label">Learning Goal</label>
-                <select id="goal" name="goal" class="form-control" required>
+            <!-- Goal Section -->
+            <div style="margin-bottom: 2rem;">
+                <label class="form-label" style="font-weight: 700; margin-bottom: 0.75rem; display: block;">Primary Goal</label>
+                <div class="option-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
                     {% for g in goals %}
-                        <option value="{{ g }}" {% if profile.goal == g %}selected{% endif %}>{{ g }}</option>
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="goal" 
+                                value="{{ g }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if profile.goal == g %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon" style="font-size: 1.25rem;">
+                                    {% if 'Daily' in g %}☕
+                                    {% elif 'Academic' in g %}📚
+                                    {% elif 'Workplace' in g %}📊
+                                    {% else %}🎯{% endif %}
+                                </span>
+                                <span class="option-name" style="font-size: 0.88rem;">{{ g }}</span>
+                            </div>
+                        </label>
                     {% endfor %}
-                </select>
+                </div>
             </div>
 
             <!-- Current Level (Read-Only) -->
-            <div class="form-group">
-                <label class="form-label">Current Level (Read-Only)</label>
-                <div class="readonly-level-box">
-                    <span class="readonly-badge">Level {{ profile.level_number|default(1) }}</span>
-                    <span class="readonly-title">{{ profile.level_title|default('Self-Introduction') }}</span>
+            <div class="readonly-level-box" style="margin-bottom: 2rem;">
+                <span class="readonly-badge">Current Level</span>
+                <div>
+                    <strong class="readonly-title">Level {{ profile.level_number|default(1) }}: {{ profile.level_title|default('Self-Introduction') }}</strong>
+                    <p class="form-hint" style="margin: 0;">Levels unlock sequentially as you complete practice scenarios.</p>
                 </div>
-                <span class="form-hint">Level cannot be edited manually. Levels unlock progressively as you practice.</span>
             </div>
 
-            <div class="form-actions-row">
-                <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
-                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary btn-block">Cancel</a>
+            <div class="wizard-nav-actions">
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary btn-md">Cancel</a>
+                <button type="submit" class="btn btn-primary btn-md">
+                    <span>Save Changes</span>
+                    <span class="btn-arrow">&rarr;</span>
+                </button>
             </div>
         </form>
     </div>

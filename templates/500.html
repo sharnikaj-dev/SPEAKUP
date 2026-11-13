@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error - SPEAKUP{% endblock %}
+
+{% block content %}
+<div class="error-page-wrapper">
+    <div class="error-card glass-card">
+        <div class="error-badge error-badge-danger">500 Error</div>
+        <div class="error-illustration">
+            <span class="error-icon">⚡</span>
+        </div>
+        <h1 class="error-title">Something Went Wrong</h1>
+        <p class="error-description">
+            Our server encountered an unexpected issue while processing your request. Please try refreshing the page or try again in a few moments.
+        </p>
+        <div class="error-actions">
+            <button onclick="window.location.reload();" class="btn btn-primary btn-lg">
+                <span>Refresh Page</span>
+                <span class="btn-arrow">&#x21bb;</span>
+            </button>
+            <a href="{{ url_for('main.index') }}" class="btn btn-secondary btn-lg">
+                <span>Go to Homepage</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
