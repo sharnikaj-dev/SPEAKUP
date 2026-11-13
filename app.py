@@ -10,6 +10,7 @@ from db import close_db
 from routes.auth import auth_bp
 from routes.main import main_bp
 from routes.profile import profile_bp
+from routes.chat import chat_bp
 
 def create_app():
     """
@@ -26,6 +27,7 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(chat_bp)
 
     return app
 

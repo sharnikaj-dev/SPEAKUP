@@ -7,6 +7,7 @@ A college mini project providing an interactive, AI-driven conversational Englis
 ## Tech Stack
 - **Frontend**: HTML5, Vanilla CSS, Vanilla JavaScript, Jinja2 Templates (No React / Tailwind / UI Frameworks).
 - **Backend**: Python 3 + Flask (modular architecture using Blueprints).
+- **AI Integration**: Google Gen AI SDK (`google-genai`) with structured JSON schema responses.
 - **Database**: MySQL with `mysql-connector-python` using parameterized queries (No ORM).
 - **Security**: Password hashing via `werkzeug.security` (`pbkdf2:sha256`), session management via Flask sessions.
 - **Configuration**: `python-dotenv` reading from `.env`.
@@ -20,16 +21,20 @@ speakup/
 ├── config.py                  # Loads environment variables from .env
 ├── db.py                      # MySQL database connection helper
 ├── init_db.py                 # Executes schema.sql and seed.sql to setup DB
-├── requirements.txt           # Python dependencies
+├── requirements.txt           # Python dependencies (Flask, google-genai, etc.)
 ├── .env.example               # Template for environment variables
 ├── .gitignore                 # Git exclusion rules (.env, venv, pycache)
 ├── schema.sql                 # Full MySQL database schema (all 9 tables)
 ├── seed.sql                   # 5 Levels & 15 Scenarios (safe to rerun)
+├── services/
+│   ├── __init__.py
+│   └── ai_feedback.py         # Google Gemini AI dialogue & feedback service
 ├── routes/
 │   ├── __init__.py
 │   ├── auth.py                # Register, login, logout & route decorators
 │   ├── main.py                # Home, Dashboard, and Level scenario views
-│   └── profile.py             # Profile setup & edit blueprint (/profile)
+│   ├── profile.py             # Profile setup & edit blueprint (/profile)
+│   └── chat.py                # Scenario chat & message exchange blueprint (/chat)
 ├── templates/
 │   ├── base.html              # Base layout with navbar, alerts, footer
 │   ├── index.html             # Public landing page
@@ -38,12 +43,14 @@ speakup/
 │   ├── profile_setup.html     # Learner profile onboarding
 │   ├── profile_edit.html      # Learner profile settings
 │   ├── dashboard.html         # Curriculum dashboard with 5 levels
-│   └── level.html             # Level scenarios and AI partner previews
+│   ├── level.html             # Level scenarios and AI partner previews
+│   └── chat.html              # Interactive real-time scenario chat interface
 ├── static/
 │   ├── css/
 │   │   └── style.css          # Responsive calm teal/blue design system
 │   └── js/
-│       └── main.js            # Alert dismissals & UX helpers
+│       ├── main.js            # Global UI helpers and auto-dismiss alerts
+│       └── chat.js            # Real-time chat client, DOM builders & auto-scroll
 └── README.md                  # Project documentation & setup instructions
 ```
 
@@ -54,6 +61,7 @@ speakup/
 ### Prerequisites
 - Python 3.8+ installed and added to `PATH`.
 - MySQL Server (e.g., MySQL Community Server, XAMPP, or WAMP) running on your machine.
+- A free Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/).
 
 ---
 
@@ -73,6 +81,7 @@ venv\Scripts\activate
 ---
 
 ### Step 3: Install Required Dependencies
+Install the latest dependencies (including `google-genai` and `pydantic`):
 ```powershell
 pip install -r requirements.txt
 ```
@@ -80,88 +89,99 @@ pip install -r requirements.txt
 ---
 
 ### Step 4: Configure Environment Variables
-Copy `.env.example` to create your local `.env` file if you haven't already:
+Copy `.env.example` to create `.env` if you haven't already:
 ```powershell
 copy .env.example .env
 ```
-Ensure your MySQL credentials in `.env` are correct:
+Open `.env` in Notepad and configure your credentials:
 ```ini
+# Flask secret key
 SECRET_KEY=speakup_dev_secret_key_change_me_in_production
+
+# MySQL Database Configuration
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_actual_mysql_password
 DB_NAME=speakup
+
+# Google Gemini AI Configuration
+# Get your free key at https://aistudio.google.com/
+GEMINI_API_KEY=your_actual_gemini_api_key_here
+
+# Gemini Model identifier
+GEMINI_MODEL=gemini-2.5-flash
 ```
 
 ---
 
-### Step 5: Run Database Initialization (Seed Levels & Scenarios)
-Run the initialization script to populate all 5 levels and 15 scenarios:
+### Step 5: Run Database Initialization (If Not Already Done)
+Ensure MySQL is running, then populate the tables, levels, and scenarios:
 ```powershell
 python init_db.py
 ```
-*(This script is idempotent: running it again will safely update rows without creating duplicate levels or scenarios).*
 
 ---
 
-### Step 6: Run the Flask Application
+### Step 6: Start the Application
 ```powershell
 python app.py
 ```
-Open your web browser and navigate to:
-```text
-http://127.0.0.1:5000
-```
+Open your browser at `http://127.0.0.1:5000`.
 
 ---
 
-## Step 2 Verification & Testing Checklist
+## Step 3 Verification & Testing Checklist
 
-1. **New User Registration & Profile Redirection**:
-   - Register a new account at `/register` (e.g. `user1@example.com`).
-   - Log in with the credentials.
-   - **Verification**: You are automatically redirected to `/profile/setup` with a prompt: *"Please complete your profile setup to get started."*
-   - Attempting to visit `/dashboard` directly redirects you back to `/profile/setup`.
+1. **Access Level 1 and Open Scenario**:
+   - Log in and navigate to `/dashboard`.
+   - Click **View Scenarios &rarr;** on Level 1 (*Self-Introduction*).
+   - On the scenario card (e.g. *Meeting a New Classmate*), click **Start Practice &rarr;**.
+   - **Verification**: You are redirected to `/chat/<conversation_id>`. The chat interface displays the scenario title, level pill, learner native language pill, and the AI partner's opening line:
+     *“Hi there! I think we are in the same class. My name is Rahul. What is your name?”*
 
-2. **Profile Setup Submission (`/profile/setup`)**:
-   - Select:
-     - **Native Language**: `Tamil` (or Hindi, Telugu, etc.)
-     - **Background**: `College student`
-     - **Goal**: `Interview preparation`
-     - Note that **Starting Level** is fixed to **Level 1 (Self-Introduction)**.
-   - Submit the form.
+2. **Send a Correct English Sentence (No Mistake)**:
+   - In the text box, type a grammatically correct sentence, for example:
+     `Hello Rahul, my name is Alex. Nice to meet you!`
+   - Press **Enter** (or click **Send**).
    - **Verification**:
-     - Database inserts profile with `current_level_id = 1`.
-     - Database inserts progress rows for all 5 levels (Level 1 is `unlocked`, Levels 2 to 5 are `locked`).
-     - You are redirected to `/dashboard` with a success message: *"Profile setup complete! Welcome to Level 1."*
+     - The input and send button disable while the AI is responding, and an animated typing indicator appears.
+     - Your message appears on the right in a teal bubble.
+     - Below your bubble, a green feedback card appears: **✓ Looks good! Great job.**
+     - The AI partner's reply appears on the left, continuing the conversation with a follow-up question.
 
-3. **Dashboard Curriculum View (`/dashboard`)**:
-   - **Welcome Header**: Shows user's name, native language (`Tamil`), background (`College student`), and goal (`Interview preparation`).
-   - **Progress Card**: Shows *"0 of 5 levels completed"* with a 0% progress bar.
-   - **Levels Grid**: Displays all 5 levels:
-     - **Level 1 (Self-Introduction)**: Shows **🔓 Unlocked** badge, 3 scenarios, and an active **View Scenarios &rarr;** button.
-     - **Levels 2 to 5**: Greyed out with **🔒 Locked** badges and disabled **Locked 🔒** buttons.
+3. **Send an English Sentence with a Grammar Mistake**:
+   - Type a sentence containing an intentional error, for example:
+     `I comes from Chennai and I likes to learning computer science.`
+   - Press **Enter**.
+   - **Verification**:
+     - The AI responds in-character on the left.
+     - Under your message on the right, a yellow/amber **Language Feedback** card appears showing:
+       - **Corrected**: *“I come from Chennai and I like learning computer science.”*
+       - **Why**: Explains subject-verb agreement (e.g. using base form with *I*).
+       - **In [Your Native Language]**: The explanation translated into your selected native language in its native script (e.g. Tamil in தமிழ், Hindi in हिन्दी).
 
-4. **Profile Editing (`/profile/edit`)**:
-   - Click **Edit Profile** in the dashboard header (or in the navbar).
-   - Change your native language to `Hindi` or goal to `Daily conversation`.
-   - Submit the form.
-   - **Verification**: Changes reflect on the dashboard banner. The current level remains unchanged.
+4. **Persistence Verification (Page Refresh)**:
+   - Refresh the browser page (`F5` or `Ctrl+R`).
+   - **Verification**: All messages and feedback cards remain intact, loaded directly from the MySQL database in chronological order.
 
-5. **Level Scenarios Page (`/level/1`)**:
-   - On the dashboard, click **View Scenarios &rarr;** on Level 1.
-   - **Verification**: Opens `/level/1` displaying:
-     - Back button to Dashboard (`&larr; Back to Dashboard`).
-     - Level banner: *"Level 1: Self-Introduction"*, description, and **🔓 Unlocked** badge.
-     - 3 Scenario Cards:
-       1. *Meeting a New Classmate*
-       2. *Introducing Yourself at a Club*
-       3. *Introducing Yourself to a Teacher*
-     - Each card displays the scenario description, AI persona prompt, and the AI's opening conversation line.
-     - Action buttons are marked with *"Start Conversation (Coming in Step 3)"*.
+5. **Database Records Verification (phpMyAdmin / MySQL Client)**:
+   - Open phpMyAdmin or your MySQL CLI (`USE speakup;`).
+   - Run the following queries:
+     ```sql
+     -- Check conversation session
+     SELECT * FROM conversations ORDER BY id DESC LIMIT 1;
 
-6. **Locked Level Security Check**:
-   - In the browser address bar, try navigating directly to `http://127.0.0.1:5000/level/2` (or `/level/3`, `/level/4`, `/level/5`).
-   - **Verification**: You are immediately blocked, redirected back to `/dashboard`, and shown a warning flash message:
-     *"Level 2 (Daily Conversation) is locked. Complete previous levels to unlock it."*
+     -- Check saved dialogue messages
+     SELECT * FROM messages ORDER BY id DESC LIMIT 5;
+
+     -- Check pedagogical feedback rows
+     SELECT * FROM feedback ORDER BY id DESC LIMIT 5;
+
+     -- Check stored mistakes
+     SELECT * FROM mistakes ORDER BY id DESC LIMIT 5;
+     ```
+   - **Verification**:
+     - `messages`: Contains both `user` and `ai` records.
+     - `feedback`: Contains rows referencing user message IDs with `corrected_sentence`, `explanation`, and `native_explanation`.
+     - `mistakes`: Contains a row logging `mistake_type`, `original_text`, and `corrected_text` for the message that had an error.

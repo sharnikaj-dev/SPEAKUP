@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ conversation.scenario_title }} - SPEAKUP Practice{% endblock %}
+
+{% block content %}
+<div class="chat-page-wrapper">
+    <!-- Chat Top Header -->
+    <header class="chat-header">
+        <div class="chat-header-left">
+            <a href="{{ url_for('main.level_detail', level_id=conversation.level_id) }}" class="back-link">
+                &larr; Back to Level {{ conversation.level_number }}
+            </a>
+            <div class="chat-title-group">
+                <h1 class="chat-scenario-title">{{ conversation.scenario_title }}</h1>
+                <div class="chat-meta-pills">
+                    <span class="chat-pill chat-pill-level">Level {{ conversation.level_number }}: {{ conversation.level_title }}</span>
+                    <span class="chat-pill chat-pill-lang">Feedback: {{ conversation.native_language }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Messages Window -->
+    <section class="chat-window">
+        <div 
+            id="chatMessages" 
+            class="chat-messages-container"
+            data-conversation-id="{{ conversation.id }}"
+            data-send-url="{{ url_for('chat.send_message', conversation_id=conversation.id) }}"
+            data-native-language="{{ conversation.native_language }}"
+        >
+            {% for msg in messages %}
+                {% if msg.sender == 'ai' %}
+                    <!-- AI Partner Message Turn -->
+                    <div class="chat-turn chat-turn-ai">
+                        <div class="chat-avatar" title="AI Partner">🤖</div>
+                        <div class="chat-bubble-group">
+                            <div class="chat-bubble chat-bubble-ai">{{ msg.content }}</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Learner Message Turn -->
+                    <div class="chat-turn chat-turn-user">
+                        <div class="chat-bubble-group">
+                            <div class="chat-bubble chat-bubble-user">{{ msg.content }}</div>
+
+                            <!-- Feedback Card Under User Message -->
+                            {% if msg.feedback_id %}
+                                {% if msg.has_mistake %}
+                                    <div class="feedback-card feedback-card-mistake">
+                                        <div class="feedback-header">
+                                            <span class="feedback-badge feedback-badge-mistake">Language Feedback</span>
+                                        </div>
+                                        <div class="feedback-body">
+                                            <p class="feedback-line">
+                                                <strong>Corrected:</strong> &ldquo;{{ msg.corrected_sentence }}&rdquo;
+                                            </p>
+                                            <p class="feedback-line">
+                                                <strong>Why:</strong> {{ msg.explanation }}
+                                            </p>
+                                            {% if msg.native_explanation %}
+                                                <p class="feedback-line feedback-native">
+                                                    <strong>In {{ conversation.native_language }}:</strong> {{ msg.native_explanation }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="feedback-card feedback-card-good">
+                                        <span class="feedback-good-icon">✓</span>
+                                        <span class="feedback-good-text">Looks good! Great job.</span>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="chat-avatar" title="You">👤</div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Dynamic AI Typing Indicator -->
+            <div id="typingIndicator" class="chat-turn chat-turn-ai" style="display: none;">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-bubble-group">
+                    <div class="chat-bubble chat-bubble-ai typing-bubble">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Error Banner (Hidden by default) -->
+        <div id="chatError" class="chat-error-bar" style="display: none;">
+            <div class="chat-error-content">
+                <span class="chat-error-icon">⚠️</span>
+                <span id="chatErrorMessage" class="chat-error-text">Failed to send message.</span>
+            </div>
+            <button id="retryBtn" type="button" class="btn btn-sm btn-outline">Try Again</button>
+        </div>
+
+        <!-- Chat Input Footer -->
+        <footer class="chat-input-area">
+            <form id="chatForm" class="chat-input-form" onsubmit="return false;">
+                <textarea 
+                    id="chatInput" 
+                    class="chat-textarea" 
+                    placeholder="Type your response in English... (Press Enter to send, Shift+Enter for a new line)" 
+                    rows="2" 
+                    maxlength="500" 
+                    required 
+                    autofocus
+                ></textarea>
+                <div class="chat-actions">
+                    <span id="charCount" class="char-count">0/500</span>
+                    <button id="sendBtn" type="submit" class="btn btn-primary chat-send-btn">
+                        <span>Send</span>
+                        <span class="send-icon">&rarr;</span>
+                    </button>
+                </div>
+            </form>
+        </footer>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -61,9 +61,9 @@
 
                     <!-- Action Area -->
                     <div class="scenario-actions">
-                        <button class="btn btn-primary btn-block btn-disabled" disabled title="Chat functionality will be unlocked in Step 3">
-                            Start Conversation (Coming in Step 3)
-                        </button>
+                        <a href="{{ url_for('chat.start_chat', scenario_id=scenario.id) }}" class="btn btn-primary btn-block">
+                            Start Practice &rarr;
+                        </a>
                     </div>
                 </div>
             {% endfor %}

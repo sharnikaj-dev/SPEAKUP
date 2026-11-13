@@ -21,3 +21,7 @@ class Config:
     DB_PASSWORD = os.getenv('DB_PASSWORD', '')
     DB_NAME = os.getenv('DB_NAME', 'speakup')
     DB_PORT = int(os.getenv('DB_PORT', 3306))
+
+    # Google Gemini AI Configuration (read from .env, no hardcoded models or keys)
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+    GEMINI_MODEL = os.getenv('GEMINI_MODEL', '')
