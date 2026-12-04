@@ -1,0 +1,6 @@
+{
+  "name": "SPEAKUP",
+  "description": "Conversational English practice platform with secure authentication, real-time voice recognition, and native-language AI grammar feedback.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
