@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Level {{ level.level_number }}: {{ level.title }} - SPEAKUP{% endblock %}
+
+{% block content %}
+<div class="level-page-container">
+    <!-- Breadcrumb Navigation Bar -->
+    <nav class="breadcrumbs-bar" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.dashboard') }}" class="breadcrumb-link">Dashboard</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Level {{ level.level_number }}: {{ level.title }}</span>
+    </nav>
+
+    <!-- Level Banner Card -->
+    <section class="level-header-card glass-card">
+        <div class="level-badge-pill">
+            Curriculum Tier &bull; Level {{ level.level_number }}
+        </div>
+        <h1 class="level-page-heading">
+            <span class="gradient-text">{{ level.title }}</span>
+        </h1>
+        <p class="level-page-description">{{ level.description }}</p>
+    </section>
+
+    <!-- Scenarios Section -->
+    <section class="scenarios-section">
+        <div class="section-title-wrap" style="text-align: left; margin-bottom: 1.5rem;">
+            <span class="section-eyebrow">Available Practice Dialogues</span>
+            <h2 class="section-heading">Choose a Scenario ({{ scenarios|length }})</h2>
+        </div>
+
+        <div class="scenarios-grid-overhaul">
+            {% for scenario in scenarios %}
+                <div class="scenario-card-overhaul glass-card">
+                    <div class="scenario-card-top">
+                        <span class="scenario-number-tag">Scenario {{ loop.index }}</span>
+                        <span class="user-status-dot" title="Ready to practice"></span>
+                    </div>
+
+                    <h3 class="scenario-card-title">{{ scenario.title }}</h3>
+                    <p class="scenario-card-desc">{{ scenario.description }}</p>
+
+                    <!-- AI Partner Persona Box -->
+                    <div class="scenario-persona-box">
+                        <div class="persona-label-group">
+                            <span>🤖</span>
+                            <span>AI Partner Persona</span>
+                        </div>
+                        <p class="persona-prompt-preview">{{ scenario.ai_role_prompt }}</p>
+                    </div>
+
+                    <!-- AI Opening Line Quote -->
+                    <div class="scenario-opening-quote">
+                        &ldquo;{{ scenario.opening_message }}&rdquo;
+                    </div>
+
+                    <!-- Action Area -->
+                    <div class="scenario-actions-wrap">
+                        <a href="{{ url_for('chat.start_chat', scenario_id=scenario.id) }}" class="btn btn-primary btn-block">
+                            <span>Start Practice</span>
+                            <span class="btn-arrow">&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

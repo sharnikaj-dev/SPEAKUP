@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ conversation.scenario_title }} - SPEAKUP Practice{% endblock %}
+
+{% block content %}
+<div class="chat-viewport-wrapper">
+    <!-- Breadcrumb Trail -->
+    <nav class="breadcrumbs-bar" aria-label="Breadcrumbs">
+        <a href="{{ url_for('main.dashboard') }}" class="breadcrumb-link">Dashboard</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="{{ url_for('main.level_detail', level_id=conversation.level_id) }}" class="breadcrumb-link">Level {{ conversation.level_number }}</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">{{ conversation.scenario_title }}</span>
+    </nav>
+
+    <!-- Main Messenger Glass Box -->
+    <div class="chat-messenger-card glass-card">
+        <!-- Sticky Header Bar -->
+        <header class="chat-top-header">
+            <div class="chat-partner-profile">
+                <div class="partner-avatar-ring">🤖</div>
+                <div class="partner-text-info">
+                    <h1 class="chat-header-title">{{ conversation.scenario_title }}</h1>
+                    <div class="partner-online-status">
+                        <span class="pulse-indicator"></span> AI Conversation Partner &bull; Active
+                    </div>
+                </div>
+            </div>
+            <div class="chat-header-badges">
+                <span class="hero-pill-tag" style="font-size: 0.72rem; padding: 0.2rem 0.55rem;">
+                    Level {{ conversation.level_number }}
+                </span>
+                <span class="hero-pill-tag" style="font-size: 0.72rem; padding: 0.2rem 0.55rem; color: var(--violet-400); border-color: rgba(139, 92, 246, 0.3);">
+                    {{ conversation.native_language }}
+                </span>
+            </div>
+        </header>
+
+        <!-- Scrollable Messages Window -->
+        <div 
+            id="chatMessages" 
+            class="chat-messages-container"
+            data-conversation-id="{{ conversation.id }}"
+            data-send-url="{{ url_for('chat.send_message', conversation_id=conversation.id) }}"
+            data-native-language="{{ conversation.native_language }}"
+        >
+            {% for msg in messages %}
+                {% if msg.sender == 'ai' %}
+                    <!-- AI Partner Speech Turn -->
+                    <div class="chat-turn chat-turn-ai">
+                        <div class="chat-avatar" title="AI Partner">🤖</div>
+                        <div class="chat-bubble-group">
+                            <div class="chat-bubble chat-bubble-ai">{{ msg.content }}</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Learner Speech Turn -->
+                    <div class="chat-turn chat-turn-user">
+                        <div class="chat-bubble-group">
+                            <div class="chat-bubble chat-bubble-user">{{ msg.content }}</div>
+
+                            <!-- Feedback Card Under Learner Bubble -->
+                            {% if msg.feedback_id %}
+                                {% if msg.has_mistake %}
+                                    <div class="feedback-card feedback-card-mistake">
+                                        <div class="feedback-header">
+                                            <span class="feedback-badge-mistake">Language Feedback</span>
+                                        </div>
+                                        <div class="feedback-body">
+                                            <p class="feedback-line">
+                                                <strong>Corrected:</strong> &ldquo;{{ msg.corrected_sentence }}&rdquo;
+                                            </p>
+                                            <p class="feedback-line">
+                                                <strong>Why:</strong> {{ msg.explanation }}
+                                            </p>
+                                            {% if msg.native_explanation %}
+                                                <p class="feedback-line feedback-native">
+                                                    <strong>In {{ conversation.native_language }}:</strong> {{ msg.native_explanation }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="feedback-card feedback-card-good">
+                                        <span class="feedback-good-icon">✓</span>
+                                        <span>Looks good! Great job.</span>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="chat-avatar" title="You">👤</div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Dynamic Animated Typing Indicator -->
+            <div id="typingIndicator" class="chat-turn chat-turn-ai" style="display: none;">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-bubble-group">
+                    <div class="chat-bubble chat-bubble-ai typing-bubble">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inline Error Banner -->
+        <div id="chatError" class="chat-error-bar" style="display: none;">
+            <div class="chat-error-content">
+                <span class="chat-error-icon">⚠️</span>
+                <span id="chatErrorMessage" class="chat-error-text">Failed to send message.</span>
+            </div>
+            <button id="retryBtn" type="button" class="btn btn-sm btn-outline">Try Again</button>
+        </div>
+
+        <!-- Bottom Composer Area -->
+        <footer class="chat-composer-bar">
+            <form id="chatForm" class="chat-input-form" onsubmit="return false;">
+                <div class="composer-textarea-wrap">
+                    <textarea 
+                        id="chatInput" 
+                        class="chat-textarea" 
+                        placeholder="Type your response in English... (Press Enter to send, Shift+Enter for newline)" 
+                        rows="1" 
+                        maxlength="500" 
+                        required 
+                        autofocus
+                    ></textarea>
+                </div>
+                <div class="composer-actions-side">
+                    <span id="charCount" class="char-count">0/500</span>
+                    <button id="sendBtn" type="submit" class="circular-send-btn" aria-label="Send message">
+                        <svg class="send-arrow-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </footer>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

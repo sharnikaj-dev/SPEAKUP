@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+
+{% block title %}Set Up Your Profile - SPEAKUP{% endblock %}
+
+{% block content %}
+<div class="wizard-container">
+    <div class="wizard-card glass-card">
+        <!-- Wizard Header & Progress Bar -->
+        <div class="wizard-progress-header">
+            <div class="wizard-steps-indicator">
+                <div class="wizard-progress-line">
+                    <div id="wizardProgressFill" class="wizard-progress-fill" style="width: 33.33%;"></div>
+                </div>
+
+                <!-- Step 1 Node -->
+                <div class="wizard-step-node active" data-step="0">
+                    <div class="wizard-node-circle">1</div>
+                    <span class="wizard-node-label">Language</span>
+                </div>
+
+                <!-- Step 2 Node -->
+                <div class="wizard-step-node" data-step="1">
+                    <div class="wizard-node-circle">2</div>
+                    <span class="wizard-node-label">Background</span>
+                </div>
+
+                <!-- Step 3 Node -->
+                <div class="wizard-step-node" data-step="2">
+                    <div class="wizard-node-circle">3</div>
+                    <span class="wizard-node-label">Goal</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wizard Multi-Step Form -->
+        <form id="profileWizardForm" method="POST" action="{{ url_for('profile.setup') }}" class="wizard-form" novalidate>
+            
+            <!-- STEP 1: Native Language Selection -->
+            <div class="wizard-step-pane active" data-step="0">
+                <h2 class="wizard-question-title">What is your native language?</h2>
+                <p class="wizard-question-subtext">
+                    SPEAKUP provides explanations for your mistakes in your mother tongue and native script.
+                </p>
+
+                <div class="option-cards-grid">
+                    {% for lang in languages %}
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="native_language" 
+                                value="{{ lang }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if (selected_language and selected_language == lang) or (not selected_language and loop.first) %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon">
+                                    {% if lang == 'Tamil' %}தமிழ்
+                                    {% elif lang == 'Hindi' %}हिंदी
+                                    {% elif lang == 'Telugu' %}తెలుగు
+                                    {% elif lang == 'Malayalam' %}മലയാളം
+                                    {% elif lang == 'Kannada' %}ಕನ್ನಡ
+                                    {% else %}🌐{% endif %}
+                                </span>
+                                <span class="option-name">{{ lang }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <div class="wizard-nav-actions" style="justify-content: flex-end;">
+                    <button type="button" class="btn btn-primary btn-md btn-wizard-next">
+                        <span>Continue to Background</span>
+                        <span class="btn-arrow">&rarr;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Learner Background Selection -->
+            <div class="wizard-step-pane" data-step="1">
+                <h2 class="wizard-question-title">What is your current background?</h2>
+                <p class="wizard-question-subtext">
+                    Helps us contextualize conversational topics to your daily environment.
+                </p>
+
+                <div class="option-cards-grid">
+                    {% for bg in backgrounds %}
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="background" 
+                                value="{{ bg }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if (selected_background and selected_background == bg) or (not selected_background and loop.first) %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon">
+                                    {% if 'School' in bg %}🎒
+                                    {% elif 'College' in bg %}🎓
+                                    {% elif 'Job' in bg %}💼
+                                    {% else %}🏢{% endif %}
+                                </span>
+                                <span class="option-name">{{ bg }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <div class="wizard-nav-actions">
+                    <button type="button" class="btn btn-outline btn-md btn-wizard-prev">&larr; Back</button>
+                    <button type="button" class="btn btn-primary btn-md btn-wizard-next">
+                        <span>Continue to Goals</span>
+                        <span class="btn-arrow">&rarr;</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Learning Goal Selection -->
+            <div class="wizard-step-pane" data-step="2">
+                <h2 class="wizard-question-title">What is your primary English goal?</h2>
+                <p class="wizard-question-subtext">
+                    Choose the speaking area you want to prioritize and master first.
+                </p>
+
+                <div class="option-cards-grid">
+                    {% for g in goals %}
+                        <label class="option-card-label">
+                            <input 
+                                type="radio" 
+                                name="goal" 
+                                value="{{ g }}" 
+                                class="card-radio-input" 
+                                required
+                                {% if (selected_goal and selected_goal == g) or (not selected_goal and loop.first) %}checked{% endif %}
+                            >
+                            <div class="option-card-inner">
+                                <span class="option-check-circle">✓</span>
+                                <span class="option-icon">
+                                    {% if 'Daily' in g %}☕
+                                    {% elif 'Academic' in g %}📚
+                                    {% elif 'Workplace' in g %}📊
+                                    {% else %}🎯{% endif %}
+                                </span>
+                                <span class="option-name">{{ g }}</span>
+                            </div>
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Initial Level Info Box -->
+                <div class="readonly-level-box" style="margin-bottom: 2rem;">
+                    <span class="readonly-badge">Starting Level</span>
+                    <div>
+                        <strong class="readonly-title">Level 1: Self-Introduction</strong>
+                        <p class="form-hint" style="margin: 0;">All learners start at Level 1 to build foundational fluency.</p>
+                    </div>
+                </div>
+
+                <div class="wizard-nav-actions">
+                    <button type="button" class="btn btn-outline btn-md btn-wizard-prev">&larr; Back</button>
+                    <button type="submit" class="btn btn-primary btn-lg" id="profileSubmitBtn">
+                        <span>Unlock Level 1 & Start</span>
+                        <span class="btn-arrow">&rarr;</span>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
